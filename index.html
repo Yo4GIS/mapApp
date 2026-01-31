@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Leaflet GeoJSON Filter Example</title>
+
+    <!-- Leaflet CSS -->
+    <link
+        rel="stylesheet"
+        href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    />
+
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        #controls {
+            padding: 10px;
+            background: #f4f4f4;
+        }
+
+        #map {
+            height: calc(100vh - 60px);
+        }
+
+        select {
+            padding: 6px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+
+<div id="controls">
+    <label for="typeFilter"><strong>Filter by Type:</strong></label>
+    <select id="typeFilter">
+        <option value="All">All</option>
+        <option value="Hospital">Hospital</option>
+        <option value="School">School</option>
+        <option value="Office">Office</option>
+    </select>
+</div>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+    // Initialize map
+    const map = L.map('map').setView([22.9734, 78.6569], 5); // India center
+
+    // Base layer
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '© OpenStreetMap'
+    }).addTo(map);
+
+    // Static GeoJSON (Point features)
+    const pointGeoJson = {
+        "type": "FeatureCollection",
+        "features": [
+            {
+                "type": "Feature",
+                "properties": { "name": "City Hospital", "type": "Hospital" },
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [77.2167, 28.6667]
+                }
+            },
+            {
+                "type": "Feature",
+                "properties": { "name": "Central School", "type": "School" },
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [72.8777, 19.0760]
+                }
+            },
+            {
+                "type": "Feature",
+                "properties": { "name": "IT Office", "type": "Office" },
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [77.5946, 12.9716]
+                }
+            },
+            {
+                "type": "Feature",
+                "properties": { "name": "Community Hospital", "type": "Hospital" },
+                "geometry": {
+                    "type": "Point",
+                    "coordinates": [80.2707, 13.0827]
+                }
+            }
+        ]
+    };
+
+    // GeoJSON layer reference
+    let geoJsonLayer;
+
+    // Function to load GeoJSON with filter
+    function loadGeoJson(filterValue) {
+
+        // Remove existing layer
+        if (geoJsonLayer) {
+            map.removeLayer(geoJsonLayer);
+        }
+
+        geoJsonLayer = L.geoJSON(pointGeoJson, {
+            filter: function (feature) {
+                if (filterValue === "All") {
+                    return true;
+                }
+                return feature.properties.type === filterValue;
+            },
+            onEachFeature: function (feature, layer) {
+                layer.bindPopup(
+                    "<strong>" + feature.properties.name + "</strong><br>" +
+                    "Type: " + feature.properties.type
+                );
+            }
+        }).addTo(map);
+    }
+
+    // Initial load
+    loadGeoJson("All");
+
+    // Dropdown change event
+    document.getElementById("typeFilter").addEventListener("change", function () {
+        loadGeoJson(this.value);
+    });
+</script>
+
+</body>
+</html>
